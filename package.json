@@ -1,0 +1,29 @@
+{
+  "name": "take-it-from-the-end",
+  "version": "1.0.0",
+  "description": "A finale with the names left blank. You run the spotlight.",
+  "scripts": {
+    "verse": "node tools/verse.mjs",
+    "lint:verse": "node tools/verse.mjs --strict",
+    "build": "node tools/verse.mjs && node tools/build.mjs",
+    "dev": "node tools/build.mjs --serve",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@fontsource/courier-prime": "^6.0.0",
+    "@fontsource/cutive-mono": "^6.0.0",
+    "@fontsource/gravitas-one": "^6.0.0",
+    "@fontsource/homemade-apple": "^6.0.0",
+    "@fontsource/la-belle-aurore": "^6.0.0",
+    "@fontsource/libre-caslon-text": "^6.0.0",
+    "@fontsource/reenie-beanie": "^6.0.0",
+    "@fontsource/rock-salt": "^6.0.0",
+    "@fontsource/satisfy": "^6.0.0",
+    "cmu-pronouncing-dictionary": "^3.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.185.1"
+  },
+  "type": "module",
+  "private": true
+}

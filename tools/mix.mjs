@@ -1,0 +1,21 @@
+// Renders a whole performance of the number to a WAV, in a real browser, for listening and measuring.
+// usage: node tools/mix.mjs out.wav [level 0-6] [picks,comma,separated] [bpm] [long]
+import { createRequire } from 'node:module'; import fs from 'node:fs'; import { build } from 'esbuild';
+const require = createRequire('/opt/node22/lib/node_modules/'); const { chromium } = require('playwright');
+const [,, out, level = '6', picks = 'wilf,len,captain,crake,flo,tibbs', bpm = '108', long = ''] = process.argv;
+// STEM=orch|vox renders one half; SECS=30 stops early; FROM=60 leaves out what comes before
+const { STEM = '', SECS = '0', FROM = '0' } = process.env;
+const r = await build({ stdin: { contents: `import {makeBand} from './src/band.js'; import {parts,plan,tune,SONG} from './src/score.js'; import {sing,VOICES} from './src/voice.js'; import * as L from './src/libretto.js'; import V from './src/verse.json';
+window.go=async(b64,level,picks,bpm,long,stem,secs,from)=>{const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer, spb=60/bpm/3, P=plan({vamp:24,long}), sec=secs?Math.min(secs,P.end*spb+3-from):P.end*spb+3-from, ctx=new OfflineAudioContext(2,Math.ceil(sec*44100),44100);
+ const B=await makeBand(ctx,bin); B.level=level; const add=(ev,off=0)=>stem!=='vox'&&ev.forEach(e=>{const t=off+e.t*spb; if(e.layer<=level&&t>0&&t<sec)B.note(e,t,spb)}); const O=.2-from;
+ const vox=(syl,who,pan,gain,line0)=>{if(stem==='orch'||O+syl[0].t*spb<.3||O+syl[0].t*spb>sec)return; const v=VOICES[who], s=syl.map(x=>({...x,t:x.t*spb,end:x.end*spb,midi:x.midi+v.oct})); const t0=s[0].t; s.forEach(x=>{x.t-=t0;x.end-=t0;}); B.sing(sing(s,v),O+t0,{gain:gain*v.gain,pan,muffle:v.muffle||0,wet:v.wet??.28});};
+ const all=(sec,t,text,hold)=>['crake','captain','wilf','flo'].forEach((w,i)=>vox(tune(sec,t,text,V,hold),w,[-.5,-.2,.2,.5][i],.34));
+ add(parts.vamp(0,4),O); add(parts.intro(P.intro,L.INTRO,V),O); all(SONG.intro,P.intro,L.INTRO);
+ L.CUES.forEach((c,i)=>{const q=P.cues[i], who=picks[i], s=SONG[c.id]; add(parts.lead(c.id,q.lead,c.lead,V),O); if(c.id==='beloved'&&VOICES[picks[2]]) vox(tune(s.lead,q.lead,c.lead,V),picks[2],-.2,.8); else all(s.lead,q.lead,c.lead); add(parts.roll(c.id,q.roll,spb),O); const say=c.say[who]; add(parts.say(c.id,q.hit,say,V,who,spb),O); const last=c.id==='last'; if(VOICES[who]) vox(tune(s.say,q.hit,say,V,last?24:1.6),who,0,.9); else all(s.say,q.hit,say); if(c.tag){add(parts.tag(c.id,q.tag,[c.tag],V),O); all(s.tag,q.tag,[c.tag]);}});
+ add(parts.hold(P.hold,true),O); if(long){add(parts.outro(P.outro,L.OUTRO,V),O); all(SONG.outro,P.outro,L.OUTRO);} add(parts.button(P.button),O);
+ const t=performance.now(), buf=await ctx.startRendering(); const a=buf.getChannelData(0), b=buf.getChannelData(1), o=new Int16Array(a.length*2); let pk=0; for(let i=0;i<a.length;i++){o[i*2]=Math.max(-1,Math.min(1,a[i]))*32767;o[i*2+1]=Math.max(-1,Math.min(1,b[i]))*32767;pk=Math.max(pk,Math.abs(a[i]),Math.abs(b[i]));}
+ const u=new Uint8Array(o.buffer); let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768)); return {b64:btoa(s),pk,sec,ms:performance.now()-t,plan:P,spb};}`, resolveDir: process.cwd(), loader: 'js' }, bundle: true, write: false, format: 'iife', loader: { '.json': 'json' } });
+const br = await chromium.launch(), pg = await br.newPage(); pg.on('pageerror', (e) => console.log('ERR', e.message)); await pg.setContent('<p>'); await pg.addScriptTag({ content: r.outputFiles[0].text });
+const res = await pg.evaluate(([b, l, p, m, g, st, se, fr]) => window.go(b, +l, p.split(','), +m, !!g, st, +se, +fr), [fs.readFileSync('assets/orchestra.bin').toString('base64'), level, picks, bpm, long, STEM, SECS, FROM]); await br.close();
+const d = Buffer.from(res.b64, 'base64'), h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + d.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(2, 22); h.writeUInt32LE(44100, 24); h.writeUInt32LE(176400, 28); h.writeUInt16LE(4, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(d.length, 40); fs.writeFileSync(out, Buffer.concat([h, d]));
+console.log(`${out}: ${res.sec.toFixed(1)}s, peak ${res.pk.toFixed(2)}, rendered in ${res.ms | 0}ms`); fs.writeFileSync(out + '.json', JSON.stringify({ plan: res.plan, spb: res.spb }));
