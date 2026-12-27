@@ -21,7 +21,7 @@ A rehearsal takes about two minutes. Turn the sound on if you can. There are cap
 | ![A programme for a musical called Get Down, or The Long-Faced Child, beside three handwritten notes from the cast](docs/images/programme.jpg) | ![The moon hangs over the town with a sign round its neck that says Guilty, while the company sings](docs/images/moon.jpg) |
 | **Read what you’ve done.** Then read the notes. | **It doesn’t have to be a person.** |
 
-There are 73 verses and 2,985,984 possible casts. The curtain call has somebody in it from 30 other games made in Christmas week 2026.
+There are 73 verses and 2,985,984 possible casts. The curtain call has somebody in it from 32 other games made in Christmas week 2026.
 
 ## Play
 

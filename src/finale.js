@@ -1,4 +1,4 @@
-// The curtain call. Somebody from thirty of the games made this week, and then one more person.
+// The curtain call. Somebody from thirty-two of the games made this week, and then one more person.
 import { THREE, clamp, lerp, ease } from './stage.js';
 import { CAMEOS } from './cameos.js';
 import { cut } from './paper.js';
@@ -14,8 +14,9 @@ export function makeFinale({ G, B, ui, show, now, calm = false }) {
   function build() { // cut the paper out once, a few at a time, while the audience is clapping
     risers = [[-.75, 2.35], [-.25, 1.55], [.3, .78]].map(([z, h], i) => { const c = cut(1200, 90, (p) => { p.p('M4 4 H1196 V88 H4z', ['#6a1c28', '#7a2030', '#8f2430'][i], 3.4).p('M4 4 H1196 V22 H4z', '#e2b23a', 3); for (let x = 40; x < 1190; x += 92) p.p(`M${x} 36 h64 v38 h-64z`, null, 2.4, { ink: '#e2b23a' }); }, 0); const o = G.cutout(c, 12.2, { h: .92 }); o.position.set(0, -4, z); o.userData.y = h - .92; G.scene.add(o); return o; });
     cast = CAMEOS.map((c, i) => ({ ...c, i, x: 0, y: 0, z: 0, hop: 0, o: null }));
-    // three rows of ten, filled from the back, middle outwards
-    const spot = (k) => (k % 2 ? 1 : -1) * (Math.floor(k / 2) + .5) * 1.13; cast.forEach((c, i) => { const r = Math.floor(i / 10); c.slot = new V3(spot(i % 10), [1.55, .78, 0][r], [-.45, .1, .75][r]); c.k = 1 / 182 * (r === 2 ? 1 : .96); });
+    // three rows, as even as they'll go, filled from the back, middle outwards
+    const most = Math.ceil(cast.length / 3), row = (r) => cast.slice(r * most, (r + 1) * most).length, spot = (k, n) => (n % 2 ? (k % 2 ? 1 : -1) * Math.ceil(k / 2) : (k % 2 ? 1 : -1) * (Math.floor(k / 2) + .5)) * 10.2 / (n - 1);
+    cast.forEach((c, i) => { const r = Math.floor(i / most); c.slot = new V3(spot(i % most, row(r)), [1.55, .78, 0][r], [-.45, .1, .75][r]); c.k = 1 / 182 * (r === 2 ? 1 : .96); });
   }
   const make = (c) => { const k = cut(c.w, c.h, c.draw, 5, 10), g = new THREE.Group(), m = G.cutout(k, k.width * c.k, { glow: .05 }); g.add(m); G.scene.add(g); c.o = g; g.visible = false; };
   const on = (t, f) => { S.run.push({ t, f }); S.run.sort((a, b) => a.t - b.t); };

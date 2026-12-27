@@ -185,7 +185,8 @@ export const parts = {
   bows(t0, bars) { // the play-out: the tune again, round and round, for as long as it takes
     const P = new Part(), rows = [...S.outro.ch, 'Am Em F G', 'F C D7 G7', 'C G Am F', 'C G C C'];
     const tunes = [...S.outro.mel, mel('C5 D5 E5|E5 D5 B4|B4 C5 A4|A4 B4 G4'), mel('G4 A4 C5|C5 D5 E5|E5 D5 F#5|F#5 E5 D5'), mel('E5 F5 G5|G5 F5 D5|D5 E5 C5|C5 B4 A4'), mel('G4 A4 G4|G4 A4 B4|B4 B4 C5|C5 C5 C5')];
-    for (let l = 0; l < bars / 2; l++) { const r = rows[l % 8], m = tunes[l % 8], t = t0 + l * LINE, lead = [['vln', 0], ['tp', 0], ['fl', 12], ['ob', 0]][(l >> 1) % 4];
+    const from = 8 - bars / 2 % 8; // so that whatever the length, it stops on the last line of the tune
+    for (let l = 0; l < bars / 2; l++) { const r = rows[(l + from) % 8], m = tunes[(l + from) % 8], t = t0 + l * LINE, lead = [['vln', 0], ['tp', 0], ['fl', 12], ['ob', 0]][(l >> 1) % 4];
       r.split(' ').forEach((s, b) => STYLES[l % 16 > 7 ? 'march' : 'galop'](P, t + b * 3, chord(s), l * 4 + b)); m.forEach((x, s) => { const d = s % 3 === 2 ? 1 : .9; P.add(t + s - 2, d, lead[0], x + lead[1], .5); P.add(t + s - 2, d, 'pn', x + 12, .3); if (l % 4 > 1) P.add(t + s - 2, .6, 'gl', x + 24, .3); });
       if (l % 4 === 0) P.hit(t, 'crashS', .4); }
     return P.ev;
