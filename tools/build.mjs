@@ -8,4 +8,4 @@ export async function make() {
 }
 fs.mkdirSync('dist', { recursive: true });
 if (process.argv.includes('--serve')) http.createServer(async (q, r) => { try { r.setHeader('content-type', 'text/html; charset=utf-8'); r.end(await make()); } catch (e) { r.end(`<pre>${e.message}`); } }).listen(5173, () => console.log('http://localhost:5173'));
-else { const h = await make(); fs.writeFileSync('dist/index.html', h); console.log(`dist/index.html ${(h.length / 1048576).toFixed(2)} MB`); }
+else { const h = await make(); fs.writeFileSync('dist/index.html', h); fs.cpSync('licenses', 'dist/licenses', { recursive: true }); fs.copyFileSync('docs/images/cover.jpg', 'dist/cover.jpg'); console.log(`dist/index.html ${(h.length / 1048576).toFixed(2)} MB`); }

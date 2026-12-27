@@ -2,14 +2,22 @@
   "name": "take-it-from-the-end",
   "version": "1.0.0",
   "description": "A finale with the names left blank. You run the spotlight.",
+  "homepage": "https://dills122.github.io/take-it-from-the-end/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dills122/take-it-from-the-end.git"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
   "scripts": {
     "verse": "node tools/verse.mjs",
     "lint:verse": "node tools/verse.mjs --strict",
     "build": "node tools/verse.mjs && node tools/build.mjs",
     "dev": "node tools/build.mjs --serve",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "check": "npm run lint:verse && npm run build && npm test"
   },
-  "license": "MIT",
   "devDependencies": {
     "@fontsource/courier-prime": "^6.0.0",
     "@fontsource/cutive-mono": "^6.0.0",
