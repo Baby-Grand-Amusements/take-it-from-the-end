@@ -59,21 +59,23 @@ export function makeShow({ G, B, choir, V, ui, now, calm = false }) {
   const small = { cat: 1, ghost: 1, maestro: 1 };
   function award(i, who) {
     const id = L.CUES[i].id, had = (k) => S.picks.slice(0, i).some((w, j) => w === who && L.CUES[j].id === k), top = anchorFor(who, 'crown'), mid = anchorFor(who, 'chest'), here = mid(new V3()).clone();
-    if (id === 'murderer') G.lower('murderer', mid, { off: [0, small[who] ? -.35 : -.25, .22] });
-    if (id === 'heir') G.lower('heir', top, { off: [0, .16, .12] });
-    if (id === 'lover') G.lower('lover', mid, { off: [had('murderer') ? -.6 : -.12, had('murderer') ? .4 : .12, .26] });
-    if (id === 'beloved') { const a = S.picks[2], b = anchorFor(a, 'chest'); G.lower('beloved', mid, { off: [had('murderer') || had('lover') ? .6 : .1, had('murderer') || had('lover') ? .4 : .12, .27] }); if (a !== who) G.link = [b, mid]; }
-    if (id === 'last') G.lower('last', top, { off: [0, had('heir') ? 1.05 : had('doomed') ? .95 : .62, .13] });
+    if (id === 'murderer') G.lower('murderer', mid, { who, off: [0, small[who] ? -.35 : -.25, .13] });
+    if (id === 'heir') G.lower('heir', top, { who, off: [0, .16, .12] });
+    if (id === 'lover') G.lower('lover', mid, { who, off: [had('murderer') ? -.6 : -.12, had('murderer') ? .4 : .12, .15] });
+    if (id === 'beloved') { const a = S.picks[2], b = anchorFor(a, 'chest'); G.lower('beloved', mid, { who, off: [had('murderer') || had('lover') ? .6 : .1, had('murderer') || had('lover') ? .4 : .12, .17] }); if (a !== who) G.link = [b, mid]; }
+    if (id === 'last') G.lower('last', top, { who, off: [0, had('heir') ? 1.05 : had('doomed') ? .95 : .62, .16] });
     if (id !== 'doomed') G.toss(calm ? 12 : 46, here.clone().setY(here.y + .6), [1.2, .8, .4], [3.4, 5], SCRAPS[id]); G.shake = calm || id === 'last' ? 0 : id === 'doomed' ? .3 : .1;
-    if (PEOPLE.includes(who)) { P[who].squash = .82; P[who].go(P[who].tx, Math.max(P[who].tz, 1.35), 5); if (HORSE.includes(who)) HORSE.forEach((h) => P[h].go(P[h].tx, 1.35, 5)); }
+    if (PEOPLE.includes(who)) { P[who].squash = .82; if (id !== 'doomed') forward(who); }
     if (who === 'len' && id === 'heir') { const p = P.len; p.parts.head.visible = true; p.muffled = false; p.squash = .4; B.paper(.5); }
     PEOPLE.forEach((u) => { if (u === who || S.gone?.[u]) return; const s = Math.sign(P[u].x - here.x) || 1; if (id === 'murderer') { P[u].tilt = -s * .16; arms(u, 1.1); } if (id === 'heir') P[u].bowT = .55; if (id === 'doomed') arms(u, 1.9); });
     if (PEOPLE.includes(who)) arms(who, id === 'murderer' ? 1.5 : id === 'heir' ? 1.1 : id === 'doomed' ? 0 : .8);
     if (WANTS[id] === who && !S.opening) { S.glad++; if (S.glad > B.level) { B.level = S.glad; arrive(S.glad - 1); } }
   }
+  const forward = (who) => { G.front(who); (HORSE.includes(who) ? HORSE : [who]).forEach((h) => P[h].go(P[h].tx, Math.max(P[h].tz, 1.3), 5)); };
   const arrive = (k) => { const o = G.players[k]; if (!o || o.visible) return; o.visible = o.userData.g.visible = true; const y = o.position.y; T.fx.push({ t: 0, d: .7, f: (u) => { o.position.y = y - (1 - ease(u)) * 1.4 + Math.sin(u * Math.PI) * .3; } }); };
   function piano(who, dur) {
-    const x = who === 'nobody' ? clamp(G.aim.x, -6, 6) : who === 'moon' ? G.moon.position.x : P[who].x, z = who === 'moon' ? -3.7 : who === 'nobody' ? .9 : who === 'ghost' ? 3.6 : who === 'maestro' ? 4.75 : P[who].z + .25, y0 = who === 'moon' ? G.moon.position.y - .7 : who === 'maestro' ? -1.95 : who === 'ghost' ? -7 : 0;
+    if (PEOPLE.includes(who)) forward(who); // up to the front, so it lands on them and nobody else
+    const x = who === 'nobody' ? clamp(G.aim.x, -6, 6) : who === 'moon' ? G.moon.position.x : P[who].x, z = who === 'moon' ? -3.7 : who === 'nobody' ? .9 : who === 'ghost' ? 3.6 : who === 'maestro' ? 4.75 : Math.max(P[who].z, P[who].tz) + .2, y0 = who === 'moon' ? G.moon.position.y - .7 : who === 'maestro' ? -1.95 : who === 'ghost' ? -7 : 0;
     const q = G.dropPiano(x, z, y0, dur, () => {
       B.thud(.9); if (who !== 'ghost') B.crashWood(.75); if (!calm) G.shake = .34; G.toss(calm ? 10 : 60, v.set(x, Math.max(.3, y0 + .5), z + .3), [2, .4, .4], [7, 5], SCRAPS.doomed);
       if (who === 'moon') { G.moonBusy = true; G.moonMat.emissiveIntensity = .12; q.follow = () => v.set(G.moon.position.x, G.moon.position.y - .8, G.moon.position.z + .3); T.fx.push({ t: 0, d: 2.2, f: (u) => { G.moon.position.y = 4.75 - 1.5 * ease(u * 1.6) + Math.sin(u * 22) * .16 * (1 - u); G.moon.rotation.z = Math.sin(u * 16) * .3 * (1 - u) - .14 * u; } }); return; }
@@ -100,7 +102,7 @@ export function makeShow({ G, B, choir, V, ui, now, calm = false }) {
       on(k.roll - .5, () => { still(); mood('dark'); S.step = 'tiptoe'; S.asking = c; spread(shuffle(T.order), [-.1, 1.1]); ui.ask(c.blank, (k.hit - S.e) * S.spb); });
       if (!o.opening && o.quick) on(k.roll + 8, () => spread(shuffle(T.order), [1.1, -.1]));
       if (c.id === 'doomed') on(k.hit - 9, () => B.whistle(9 * S.spb, at(k.hit - 9)));
-      if (o.opening) { on(k.roll + 9, () => { S.coming = WANTS[c.id]; }); on(k.hit - 5, () => { S.pull = 1; }); on(k.hit + (last ? 60 : 20), () => { S.pull = 0; }); }
+      if (o.opening) { on(k.roll + 9, () => { S.coming = WANTS[c.id]; G.front(S.coming); }); on(k.hit - 5, () => { S.pull = 1; }); on(k.hit + (last ? 60 : 20), () => { S.pull = 0; }); }
       on(k.hit - LOCK, () => {
         who = o.opening ? WANTS[c.id] : lit(); S.picks[i] = who; S.coming = null; S.asking = null; ui.lock(who); o.onPick?.(i, who);
         text = c.self && who === S.picks[2] && solo(who) ? c.self : c.say[who]; say = tune(sec.say, k.hit, text, V, last ? 24 : 1.6);
@@ -135,9 +137,9 @@ export function makeShow({ G, B, choir, V, ui, now, calm = false }) {
       else if (s === 'gallop') { p.jump = w * .07; arms(u, 1.2 + w * .6); }
       else if (s === 'arms') arms(u, 1.2 + .8 * Math.sin(Math.min(1, (e - S.q.hold - 7) / 14) * 1.5));
       else if (me) p.jump = w * .1;
-      if (p.flat && e > p.flat) { p.flat = 0; p.squash = .5; p.go(clamp(p.x + 1.2, -5.2, 5.4), 1.7, 2.4); if (HORSE.includes(u)) P[u === 'len' ? 'bernard' : 'len'].go(p.tx + (u === 'len' ? 1.25 : -1.25), 1.7, 2.4); p.dead = 1; if (!p.halo) { p.halo = 1; G.lower('halo', anchorFor(u, 'crown'), { off: [0, .34, .1] }); } }
+      if (p.flat && e > p.flat) { p.flat = 0; p.squash = .5; G.front(u); p.go(clamp(p.x + 1.2, -5.2, 5.4), 1.65, 2.4); if (HORSE.includes(u)) P[u === 'len' ? 'bernard' : 'len'].go(p.tx + (u === 'len' ? 1.25 : -1.25), 1.65, 2.4); p.dead = 1; if (!p.halo) { p.halo = 1; G.lower('halo', anchorFor(u, 'crown'), { who: u, off: [0, .34, .14] }); } }
     });
-    for (const u of ['cat', 'tibbs', 'maestro']) { const p = P[u]; if (p.flat && e > p.flat) { p.flat = 0; p.squash = .5; G.lower('halo', anchorFor(u, 'crown'), { off: [0, .3, .1] }); if (u === 'cat') p.y = 1.7; if (u !== 'maestro') p.go(p.x + .9, p.z + .5, 1.5); } }
+    for (const u of ['cat', 'tibbs', 'maestro']) { const p = P[u]; if (p.flat && e > p.flat) { p.flat = 0; p.squash = .5; G.front(u); G.lower('halo', anchorFor(u, 'crown'), { who: u, off: [0, .3, .14] }); if (u === 'cat') p.y = 1.7; if (u !== 'maestro') p.go(p.x + .9, p.z + .5, 1.5); } }
   }
   const mouth = (m, t) => { const a = m.r.mouth; let i = m.i ?? 0; while (i < a.length - 1 && a[i + 1][0] <= t) i++; m.i = i; const [t0, o, w] = a[i], n = a[i + 1]; if (!n) return [o, w]; const k = clamp((t - t0) / Math.max(.001, n[0] - t0)); return [lerp(o, n[1], k), lerp(w, n[2], k)]; };
   function cat(dt, t) { const p = P.cat; if (p.y > 0 && !p.flat) p.y = Math.max(0, p.y - dt * 1.4); const l = G.aim, on = G.onT && Math.abs(l.z - .5) < .6 && l.y < 1.7 && Math.abs(l.x - p.x) < 3.4 && Math.abs(l.x) < 6.3; // cats and lights

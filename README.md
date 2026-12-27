@@ -49,18 +49,20 @@ Then open http://localhost:5173. To get the whole game as one HTML file you can 
 | `src/verse.json` | The words again as phonemes on a twelve-slot grid, made by `tools/verse.mjs` |
 | `src/score.js` | The tunes, chords and orchestration. More of the band turns up as more of the cast is pleased |
 | `src/voice.js` | The singers: a glottal wave through five formant filters, worked out as they go. The mouths on stage follow the same data |
-| `src/band.js` | The pit: recorded orchestral notes, a generated room, applause |
+| `src/band.js` | The pit: recorded orchestral notes, a generated room, recorded applause |
 | `src/paper.js`, `src/set.js`, `src/cameos.js` | Everything you can see, drawn in code |
 | `src/stage.js` | The theatre in 3D, with a real spotlight and shadows |
+| `src/layers.js` | Who stands in front of whom, so nobody’s paper cuts through anybody else’s |
 | `src/show.js` | The performance: timing, choreography, who’s in the light |
 | `src/story.js` | What everybody wants, what the author makes of it, and the notes |
 | `src/finale.js` | The curtain call |
 
-`tools/play.mjs` and `tools/bows.mjs` photograph a performance against a pretend clock. `tools/walk.mjs` walks through the built page in a browser. `tools/mix.mjs` renders the music to a WAV.
+`tools/play.mjs` and `tools/bows.mjs` photograph a performance against a pretend clock. `tools/walk.mjs` walks through the built page in a browser. `tools/mix.mjs` renders the music to a WAV. `tools/flicker.mjs` runs a whole performance and counts any cards that cut through each other.
 
 ## Credits
 
 - The orchestra is [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) by Versilian Studios, recorded by real players and given away (CC0).
+- The applause is made from CC0 recordings on [Freesound](https://freesound.org) by issalcake, snakebarney, Clagnut, toiletrolltube, AlaskaRobotics and therabidfrog. `tools/applause.py` says which, and puts them together.
 - [three.js](https://threejs.org) does the 3D ([MIT](licenses/three-mit.txt)).
 - The singers learned their pronunciation from the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict), through [a package](https://github.com/words/cmu-pronouncing-dictionary) with [its own license](licenses/cmu-pronouncing-dictionary.txt).
 - Gravitas One, Libre Caslon Text, Courier Prime, La Belle Aurore, Reenie Beanie and Cutive Mono are used under the SIL Open Font License. Satisfy, Homemade Apple and Rock Salt are used under Apache 2.0. The texts are in [`licenses/`](licenses).

@@ -61,7 +61,7 @@ async function start(kept) {
   function desk() { billed = false; ui.desk(st, st.last.picks, st.last.notes, (open) => { B.click(.5); open ? opening() : rehearse(); }); n0 = 0; }
   let n0 = 0;
   function opening() {
-    ui.clear(); G.rows.forEach((r) => { r.heads.visible = true; }); G.boxFolk.forEach((o) => { o.visible = true; }); G.boss.visible = G.bossLamp.visible = false; B.house.gain.setTargetAtTime(.5, now(), .8); busy = 'show'; stop.hidden = false; G.players.forEach((p) => { p.visible = p.userData.g.visible = true; }); Object.assign(G.look, { wash: .5, hemi: .5, foot: .4 });
+    ui.clear(); G.rows.forEach((r) => { r.heads.visible = true; }); G.boxFolk.forEach((o) => { o.visible = true; }); G.boss.visible = G.bossLamp.visible = false; B.house.gain.setTargetAtTime(.16, now(), .8); busy = 'show'; stop.hidden = false; G.players.forEach((p) => { p.visible = p.userData.g.visible = true; }); Object.assign(G.look, { wash: .5, hemi: .5, foot: .4 });
     ui.title('Opening night', 'Tonight they’ll come to you. Just hold the light steady.'); const me = n0 = Math.random(); setTimeout(() => { if (n0 !== me || busy !== 'show') return; ui.title('', ''); B.house.gain.setTargetAtTime(0, now(), 1.2); perform({ opening: true, bpm: 112, vamp: 24, level: 6, done(picks) { st.opened = true; save(); busy = 'bows'; fin.start(() => { busy = 'ghost'; stop.hidden = true; ending(); }); } }); }, 5200);
   }
   function ending(plain) { if (plain) { ui.end(st, relight, bows); return; } ui.end(st, relight, bows); }

@@ -8,4 +8,4 @@ Almost all of it is made by code, in `src/paper.js`, `src/set.js`, `src/cameos.j
 
 You are welcome to run the game with its art on your own computer, and to change it there. If you share your own version, swap in your own art, writing and music.
 
-The orchestra recordings in `assets/orchestra.bin`, three.js, the pronunciations and the fonts are not part of this. The recordings are CC0, and the rest keep their own licenses, which are in `licenses/`.
+The orchestra and applause recordings in `assets/orchestra.bin`, three.js, the pronunciations and the fonts are not part of this. The recordings are CC0, and the rest keep their own licenses, which are in `licenses/`.

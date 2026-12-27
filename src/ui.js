@@ -8,9 +8,9 @@ const star = (on, last) => `<path d="M17 3l4 9.4 10.2.9-7.7 6.7 2.3 10L17 24.7 8
 
 export function makeUI() {
   const root = $('#ui'), cap = $('#cap'), big = $('#big'), say = $('#say'); let shown = null, spans = null, last = '', guess = null;
-  const screen = (cls, html, focus = '.go') => { root.innerHTML = `<section class="${cls}">${html}</section>`; const s = root.firstChild; const f = $(focus, s); f?.focus({ preventScroll: true }); return s; };
+  const screen = (cls, html, focus = '.go') => { root.innerHTML = `<section class="${cls}">${html}</section>`; const s = root.firstChild, top = document.body.classList; top.remove('scrolled'); s.addEventListener('scroll', (e) => top.toggle('scrolled', e.target.scrollTop > 24), true); const f = $(focus, s); f?.focus({ preventScroll: true }); return s; };
   const ui = {
-    root, clear() { root.innerHTML = ''; document.activeElement?.blur?.(); },
+    root, clear() { root.innerHTML = ''; document.body.classList.remove('scrolled'); document.activeElement?.blur?.(); },
     title: (a, b) => { big.classList.toggle('on', !!a); if (a) big.innerHTML = `<b>${esc(a)}</b>${b ? `<i>${esc(b)}</i>` : ''}`; },
     bow(f) { big.innerHTML = '<b>That’s you.</b><button class="go" type="button">Take a bow</button>'; big.classList.add('on'); const b = $('button', big); b.focus({ preventScroll: true }); b.onclick = () => { b.onclick = null; f(); }; },
     glow: (k) => $('#glow').classList.toggle('on', !!k), black: (k) => $('#black').classList.toggle('on', !!k),
@@ -44,7 +44,7 @@ export function makeUI() {
       b.onclick = () => (read ? go(open) : nt.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
     },
     end(st, again, bows) {
-      const s = screen('end', `<div class="in"><h2>The end</h2><p class="sub">The beginning will follow by post.</p><div class="row"><button class="go" type="button">Take it from the end</button><button class="quiet" type="button">See the bows again</button></div><div class="fill"></div><div class="list"><h3>You have been watching</h3><ul>${CAMEOS.map((c) => `<li><a href="${c.url}" target="_blank" rel="noopener">${esc(c.name)}</a></li>`).join('')}</ul><p class="thanks">Verses heard: ${st.heard.length} of 73. The orchestra is VSCO 2 Community Edition, which its players gave away. The singers are arithmetic.</p></div></div>`); $('.go', s).onclick = again; $('.quiet', s).onclick = bows;
+      const s = screen('end', `<div class="in"><h2>The end</h2><p class="sub">The beginning will follow by post.</p><div class="row"><button class="go" type="button">Take it from the end</button><button class="quiet" type="button">See the bows again</button></div><div class="fill"></div><div class="list"><h3>You have been watching</h3><ul>${CAMEOS.map((c) => `<li><a href="${c.url}" target="_blank" rel="noopener">${esc(c.name)}</a></li>`).join('')}</ul><p class="thanks">Verses heard: ${st.heard.length} of 73. The orchestra is VSCO 2 Community Edition, which its players gave away. The singers are arithmetic. The applause is real.</p></div></div>`); $('.go', s).onclick = again; $('.quiet', s).onclick = bows;
     },
   };
   return ui;

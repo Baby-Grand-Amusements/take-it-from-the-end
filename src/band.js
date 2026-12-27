@@ -1,4 +1,4 @@
-// The pit: plays the score on recorded orchestral notes (VSCO 2 CE, CC0), and gives the singers a room.
+// The pit: plays the score on recorded orchestral notes (VSCO 2 CE, CC0), and gives the singers a room. The audience's hands are recordings too.
 import { FS } from './voice.js';
 
 const DESK = { // gain, pan, reverb, attack, release
@@ -17,7 +17,7 @@ export async function makeBand(ctx, bin, onProgress = () => {}) {
   const next = async () => { for (;;) { const j = jobs.shift(); if (!j) return; const [k, [key, off, len]] = j;
     const buf = await ctx.decodeAudioData(bin.slice(base + off, base + off + len)), d = buf.getChannelData(0); let pk = 0, on = 0; for (let i = 0; i < d.length; i++) if (Math.abs(d[i]) > pk) pk = Math.abs(d[i]); while (on < 4000 && Math.abs(d[on]) < pk * .02) on++;
     (B.S[k] ??= []).push({ key, buf, on: Math.max(0, on / buf.sampleRate - .001) }); onProgress(++done / total); } };
-  const total = jobs.length; await Promise.all(Array.from({ length: 8 }, next)); for (const k in B.S) if (k !== 'perc') B.S[k].sort((a, b) => a.key - b.key);
+  const total = jobs.length; await Promise.all(Array.from({ length: 8 }, next)); for (const k in B.S) if (k !== 'perc' && k !== 'hands') B.S[k].sort((a, b) => a.key - b.key);
 
   const g = (v, to) => { const x = ctx.createGain(); x.gain.value = v; if (to) x.connect(to); return x; };
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -11; comp.ratio.value = 5; comp.attack.value = .004; comp.release.value = .2; comp.knee.value = 8;
@@ -52,10 +52,19 @@ export async function makeBand(ctx, bin, onProgress = () => {}) {
   // ---- noises off ----
   const make = (sec, fn, ch = 1) => { const b = ctx.createBuffer(ch, Math.floor(sec * ctx.sampleRate), ctx.sampleRate); for (let c = 0; c < ch; c++) fn(b.getChannelData(c), ctx.sampleRate, c); return b; };
   const N = () => Math.random() * 2 - 1;
-  const clap = (d, i0, sr, a, f) => { let p1 = 0, p2 = 0; const r = Math.exp(-Math.PI * 900 / sr), b = 2 * r * Math.cos(2 * Math.PI * f / sr); for (let i = 0; i < sr * .035; i++) { const y = N() * Math.exp(-i / sr / .007) + b * p1 - r * r * p2; p2 = p1; p1 = y; if (i0 + i < d.length) d[i0 + i] += y * a * .12; } };
-  const crowd = (people) => (d, sr) => { for (let k = 0; k < people; k++) { const per = .19 + Math.random() * .13, f = 700 + Math.random() * 1500, a = .25 + Math.random() ** 3 * 1.1; let t = Math.random() * per; while (t < d.length / sr) { clap(d, Math.floor(t * sr), sr, a, f); t += per * (.9 + Math.random() * .2); } } };
-  let ap; B.applause = (vol = .5, sec = 6, at = ctx.currentTime, people = 130) => { if (!ap) ap = make(5, crowd(people), 2); const s = ctx.createBufferSource(), a = ctx.createGain(); s.buffer = ap; s.loop = true; s.connect(a); a.connect(B.fx); const w = g(.25, rev); a.connect(w); a.gain.setValueAtTime(0, at); a.gain.linearRampToValueAtTime(vol, at + .7); a.gain.setValueAtTime(vol, at + sec * .55); a.gain.linearRampToValueAtTime(0, at + sec); s.start(at, Math.random() * 3); s.stop(at + sec + .1); track(s, [a, w]); return a; };
-  B.clap1 = (at = ctx.currentTime, n = 5) => { const b = make(.05, (d, sr) => clap(d, 0, sr, 2.4, 1100)); for (let i = 0; i < n; i++) { const s = ctx.createBufferSource(); s.buffer = b; s.connect(B.fx); s.connect(rev); s.start(at + i * .34 + Math.random() * .04); } };
+  // applause: a handful of people start it, the house joins in if it's earned, and it thins out until there's one or two still at it
+  const hands = (k) => B.S.hands.find((x) => x.key === k).buf, CLAPS = B.S.hands.filter((x) => x.key.startsWith('clap')).map((x) => x.buf), ROUND = { house: 11, few: 9 };
+  const crowd = (name, at, end, wet) => { const s = ctx.createBufferSource(), a = ctx.createGain(), w = g(wet, rev); s.buffer = hands(name); s.loop = true; s.loopStart = .15; s.loopEnd = .15 + ROUND[name]; s.playbackRate.value = .97 + Math.random() * .06; s.connect(a); a.connect(B.fx); a.connect(w); a.gain.setValueAtTime(0, at); s.start(at, .15 + Math.random() * (ROUND[name] - 1)); s.stop(end); track(s, [a, w]); clapping.push(a.gain); return a.gain; }; let clapping = [];
+  const clap = (at, vol, pan, rate = 1) => { const s = ctx.createBufferSource(), a = g(vol, B.fx), p = ctx.createStereoPanner(), w = g(.35, rev); s.buffer = CLAPS[Math.random() * CLAPS.length | 0]; s.playbackRate.value = rate * (.97 + Math.random() * .06); p.pan.value = pan; s.connect(p); p.connect(a); a.connect(w); s.start(at); track(s, [a, p, w]); };
+  const person = (at, n, vol, gap) => { const pan = Math.random() * 1.4 - .7, rate = .88 + Math.random() * .24; for (let i = 0; i < n; i++) { clap(at, vol * (.75 + Math.random() * .4) * (1 - .4 * i / n), pan, rate); at += gap * (.93 + Math.random() * .14) * (1 + .5 * (i / n) ** 2); } };
+  B.applause = (vol = .5, sec = 6, at = ctx.currentTime) => {
+    clapping.forEach((h) => { h.cancelAndHoldAtTime ? h.cancelAndHoldAtTime(at) : h.cancelScheduledValues(at); h.setTargetAtTime(0, at, .7); }); clapping = []; // one round at a time
+    const end = at + sec + 1.5, full = Math.min(1, Math.max(0, (vol - .22) / .5)), f = crowd('few', at, end, .3), few = .22 + .16 * Math.min(1, vol); f.linearRampToValueAtTime(few, at + .5); f.setValueAtTime(few, at + sec * .68); f.setTargetAtTime(0, at + sec * .68, sec * .1);
+    if (full) { const h = crowd('house', at + .1, end, .4), v = vol * full * .6; h.linearRampToValueAtTime(v * .7, at + .9); h.linearRampToValueAtTime(v, at + Math.min(2.4, sec * .4)); h.setValueAtTime(v, at + sec * .5); h.setTargetAtTime(0, at + sec * .5, sec * .12); }
+    for (let i = 0; i < 2; i++) person(at + i * .13, 3, few * .5, .24); person(at + sec * .8, 5, few * .55, .27); person(at + sec * .84, 7, few * .45, .31);
+  };
+  /** one person, who has to get home */
+  B.clap1 = (at = ctx.currentTime, n = 5) => { for (let i = 0; i < n; i++) clap(at + i * .46 + Math.random() * .03, .75 - i * .06, .3, .95); };
   const burst = (sec, fn) => (vol = .5, at = ctx.currentTime, pan = 0) => { const s = ctx.createBufferSource(); s.buffer = make(sec, fn); const a = g(vol, B.fx), p = ctx.createStereoPanner(); p.pan.value = pan; s.connect(p); p.connect(a); const w = g(.4 * vol, rev); p.connect(w); s.start(at); track(s, [a, p, w]); };
   B.thud = burst(.5, (d, sr) => { let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (N() - lp) * .08; d[i] = (Math.sin(2 * Math.PI * (70 * t + 26 * (1 - Math.exp(-t * 30)) / 30 * 10)) * .8 + lp * 2) * Math.exp(-t * 14); } });
   B.crashWood = burst(1.4, (d, sr) => { for (let k = 0; k < 26; k++) { const t0 = Math.random() ** 2 * .7, f = 180 + Math.random() * 1300, a = (1 - t0) * .5; for (let i = 0; i < sr * .09; i++) { const j = Math.floor(t0 * sr) + i; if (j < d.length) d[j] += (Math.sin(2 * Math.PI * f * i / sr) + N() * .7) * a * Math.exp(-i / sr / .018); } } });
@@ -66,6 +75,6 @@ export async function makeBand(ctx, bin, onProgress = () => {}) {
   B.curtain = burst(1.8, (d, sr) => { let lp = 0; for (let i = 0; i < d.length; i++) { const t = i / sr; lp += (N() - lp) * .12; d[i] = lp * Math.sin(Math.PI * Math.min(1, t / 1.8)) * (1 + .5 * Math.sin(t * 40)); } });
   // the sea under the pier, and a house full of people
   { const s = ctx.createBufferSource(); s.buffer = make(8, (d, sr) => { let a = 0, b = 0; for (let i = 0; i < d.length; i++) { const t = i / sr, w = .35 + .65 * (.5 - .5 * Math.cos(2 * Math.PI * t / 8)) ** 2; a += (N() - a) * (.02 + .07 * w); b += (a - b) * .5; d[i] = b * w * 1.6; } }, 2); s.loop = true; B.sea = g(.05, B.fx); s.connect(B.sea); s.start(); }
-  { const s = ctx.createBufferSource(); s.buffer = make(6, (d, sr) => { for (let k = 0; k < 46; k++) { const f = 110 + Math.random() * 150, F = 450 + Math.random() * 500; let p1 = 0, p2 = 0, ph = 0, on = 0; const r = Math.exp(-Math.PI * 140 / sr), a = Math.random() * .5 + .2, sy = 3 + Math.random() * 2.5, o = Math.random() * 6; for (let i = 0; i < d.length; i++) { const t = i / sr; ph += f * (1 + .06 * Math.sin(t * 2 + o)) / sr; on = Math.max(0, Math.sin(t * sy * 2 + o)) * Math.max(0, Math.sin(t * .9 + o)); const y = ((ph % 1) - .5) * on + 2 * r * Math.cos(2 * Math.PI * F / sr) * p1 - r * r * p2; p2 = p1; p1 = y; d[i] += y * a * .006; } } }, 2); s.loop = true; s.connect(B.house); s.connect(g(.6, rev)); s.start(); }
+  { const s = ctx.createBufferSource(); s.buffer = make(6, (d, sr) => { for (let k = 0; k < 46; k++) { const f = 110 + Math.random() * 150, F = 450 + Math.random() * 500; let p1 = 0, p2 = 0, ph = 0, on = 0; const r = Math.exp(-Math.PI * 140 / sr), a = Math.random() * .5 + .2, sy = 3 + Math.random() * 2.5, o = Math.random() * 6; for (let i = 0; i < d.length; i++) { const t = i / sr; ph += f * (1 + .06 * Math.sin(t * 2 + o)) / sr; on = Math.max(0, Math.sin(t * sy * 2 + o)) * Math.max(0, Math.sin(t * .9 + o)); const y = ((ph % 1) - .5) * on + 2 * r * Math.cos(2 * Math.PI * F / sr) * p1 - r * r * p2; p2 = p1; p1 = y; d[i] += y * a * .006; } } }, 2); s.loop = true; s.connect(B.house); B.house.connect(g(.6, rev)); s.start(); }
   return B;
 }
