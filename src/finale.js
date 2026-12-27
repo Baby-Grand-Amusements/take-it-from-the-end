@@ -1,4 +1,4 @@
-// The curtain call. Everybody from every game made this week, and then one more person.
+// The curtain call. Somebody from thirty of the games made this week, and then one more person.
 import { THREE, clamp, lerp, ease } from './stage.js';
 import { CAMEOS } from './cameos.js';
 import { cut } from './paper.js';

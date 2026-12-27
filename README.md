@@ -21,7 +21,7 @@ A rehearsal takes about two minutes. Turn the sound on if you can. There are cap
 | ![A programme for a musical called Get Down, or The Long-Faced Child, beside three handwritten notes from the cast](docs/images/programme.jpg) | ![The moon hangs over the town with a sign round its neck that says Guilty, while the company sings](docs/images/moon.jpg) |
 | **Read what you’ve done.** Then read the notes. | **It doesn’t have to be a person.** |
 
-There are 73 verses and 2,985,984 possible casts. The curtain call has somebody in it from every game made in Christmas week 2026.
+There are 73 verses and 2,985,984 possible casts. The curtain call has somebody in it from 30 other games made in Christmas week 2026.
 
 ## Play
 
@@ -65,3 +65,8 @@ Then open http://localhost:5173. To get the whole game as one HTML file you can 
 - The singers learned their pronunciation from the [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict), through [a package](https://github.com/words/cmu-pronouncing-dictionary) with [its own license](licenses/cmu-pronouncing-dictionary.txt).
 - Gravitas One, Libre Caslon Text, Courier Prime, La Belle Aurore, Reenie Beanie and Cutive Mono are used under the SIL Open Font License. Satisfy, Homemade Apple and Rock Salt are used under Apache 2.0. The texts are in [`licenses/`](licenses).
 - The tunes, pictures and voices are all made in code.
+- From the same place: [Boxing Day Game Jam](https://github.com/dills122/boxing-day-game-jam), [Lunch Break Jam](https://github.com/dills122/lunch-break-jam), [May I Be Excused?](https://github.com/dills122/may-i-be-excused), [Sketchy](https://github.com/dills122/sketchy), [Emotional Baggage](https://github.com/dills122/emotional-baggage) and the rest of the curtain call.
+
+## License
+
+The code is [MIT](LICENSE). The art, the writing, the music and the characters are not: see the [art license](ART_LICENSE.md). The orchestra, the engine and the fonts keep their own licenses, listed above.

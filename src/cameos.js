@@ -1,4 +1,4 @@
-// The rest of the company: somebody from every game made this week, cut out of paper.
+// The rest of the company: somebody from thirty of the games made this week, cut out of paper.
 import { INK } from './paper.js';
 const at = 'https://dills122.github.io/', bx = at + 'boxing-day-game-jam/', lb = at + 'lunch-break-jam/';
 const dot = (p, x, y, r = 4.6, c = INK) => p.c(x, y, r, c, 0);
