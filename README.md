@@ -6,7 +6,7 @@
 
 <p align="center">Somebody has sent the theatre the last ten minutes of a musical and nothing else.<br>You’re on the spotlight.</p>
 
-<p align="center"><a href="https://dills122.github.io/take-it-from-the-end/"><b>Play it in your browser</b></a></p>
+<p align="center"><a href="https://baby-grand-amusements.github.io/take-it-from-the-end/"><b>Play it in your browser</b></a></p>
 
 Every name in the script is blank. Whoever is in your light when the cymbals crash gets the part, and has to sing it. Then the author writes the beginning, to explain your ending.
 
@@ -25,7 +25,7 @@ There are 73 verses and 2,985,984 possible casts. The curtain call has somebody 
 
 ## Play
 
-**[Play online](https://dills122.github.io/take-it-from-the-end/)**, nothing to install. It’s about a 6 MB download, and works on a computer or a phone. It remembers your notes between visits.
+**[Play online](https://baby-grand-amusements.github.io/take-it-from-the-end/)**, nothing to install. It’s about a 6 MB download, and works on a computer or a phone. It remembers your notes between visits.
 
 | | |
 | --- | --- |

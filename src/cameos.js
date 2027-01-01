@@ -1,6 +1,6 @@
 // The rest of the company: somebody from thirty-two of the games made this week, cut out of paper.
 import { INK } from './paper.js';
-const at = 'https://dills122.github.io/', bx = at + 'boxing-day-game-jam/', lb = at + 'lunch-break-jam/';
+const at = 'https://baby-grand-amusements.github.io/', bx = at + 'boxing-day-game-jam/', lb = at + 'lunch-break-jam/';
 const dot = (p, x, y, r = 4.6, c = INK) => p.c(x, y, r, c, 0);
 const eyes = (p, a, b, y, r = 10, k = 2) => { p.eye(a, y, r).eye(b, y, r); dot(p, a + k, y + 1); dot(p, b + k, y + 1); };
 const move = (p, x, y, s, f, r = 0) => { p.g.save(); p.g.translate(x, y); p.g.rotate(r); p.g.scale(s, s); f(); p.g.restore(); };
